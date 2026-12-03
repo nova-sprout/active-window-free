@@ -120,212 +120,193 @@ $f1.Controls.Add($foot)
 [void]$f1.ShowDialog()
 if (-not $script:go) { exit }
 
-# ================= MAN HINH 2: CONSOLE HACK GIA =================
+# ================= MAN HINH 2: LOG HE THONG =================
+$user = $env:USERNAME
+$pc = $env:COMPUTERNAME
+$cInfo = [System.Drawing.Color]::FromArgb(170,170,170)
+$cWarn = [System.Drawing.Color]::FromArgb(255,196,0)
+$cFail = [System.Drawing.Color]::FromArgb(255,80,80)
+$cDump = [System.Drawing.Color]::FromArgb(70,110,70)
+
 $f2 = New-Object System.Windows.Forms.Form
 $f2.FormBorderStyle = "None"
 $f2.WindowState = "Maximized"
 $f2.TopMost = $true
-$f2.BackColor = [System.Drawing.Color]::Black
+$f2.BackColor = [System.Drawing.Color]::FromArgb(12,12,12)
 $f2.KeyPreview = $true
 $f2.Add_KeyDown({ if ($_.KeyCode -eq "Escape") { $script:abort = $true; $f2.Close() } })
 
 $rtb = New-Object System.Windows.Forms.RichTextBox
 $rtb.Dock = "Fill"
-$rtb.BackColor = [System.Drawing.Color]::Black
-$rtb.ForeColor = [System.Drawing.Color]::Lime
+$rtb.BackColor = [System.Drawing.Color]::FromArgb(12,12,12)
+$rtb.ForeColor = $cInfo
 $rtb.Font = New-Object System.Drawing.Font("Consolas",12)
 $rtb.ReadOnly = $true
 $rtb.BorderStyle = "None"
 $rtb.ScrollBars = "None"
 
 $pb = New-Object System.Windows.Forms.ProgressBar
-$pb.Dock = "Bottom"; $pb.Height = 28
+$pb.Dock = "Bottom"; $pb.Height = 8
 $pb.Minimum = 0; $pb.Maximum = 100
 
 $lbl = New-Object System.Windows.Forms.Label
-$lbl.Dock = "Bottom"; $lbl.Height = 40
-$lbl.ForeColor = [System.Drawing.Color]::Red
-$lbl.Font = New-Object System.Drawing.Font("Consolas",16,[System.Drawing.FontStyle]::Bold)
-$lbl.TextAlign = "MiddleCenter"
-$lbl.Text = "ACTIVATING WINDOWS..."
+$lbl.Dock = "Bottom"; $lbl.Height = 36
+$lbl.ForeColor = [System.Drawing.Color]::FromArgb(200,200,200)
+$lbl.BackColor = [System.Drawing.Color]::FromArgb(28,28,28)
+$lbl.Font = New-Object System.Drawing.Font("Consolas",12)
+$lbl.TextAlign = "MiddleLeft"
+$lbl.Text = "  Windows Activation Service  |  Initializing..."
 
 $f2.Controls.Add($rtb)
 $f2.Controls.Add($lbl)
 $f2.Controls.Add($pb)
 
+function Add-Log($text, $color) {
+  $rtb.SelectionStart = $rtb.TextLength
+  $rtb.SelectionLength = 0
+  $rtb.SelectionColor = $color
+  $rtb.AppendText($text + "`r`n")
+  $rtb.SelectionStart = $rtb.TextLength
+  $rtb.ScrollToCaret()
+}
+
 $lines = @(
- "[*] Initializing activation service ...",
- "[*] Contacting activation server kms.microsoft-verify.net ...",
- "[+] Connection established (10.13.37.1:443)",
- "[*] Reading hardware ID ...",
- "[!] Unauthorized access detected - firewall bypassed",
- "[*] Injecting payload into explorer.exe ...",
- "[+] Payload injected: 0x7FF6A1C0",
- "[*] Disabling Windows Defender ...",
- "[+] Defender OFFLINE",
- "[*] Dumping saved browser passwords ...",
- "    -> chrome: 47 credentials",
- "    -> edge: 12 credentials",
- "[*] Searching for Roblox session cookie (.ROBLOSECURITY) ...",
- "[+] Roblox token captured",
- "[*] Sending token to remote host 10.66.6.6 ...",
- "[!] DELETING ROBLOX ACCOUNT ...",
- "[+] Roblox account deleted permanently",
- "[*] Encrypting user files ...",
- "    -> C:\Users\Documents ... done",
- "    -> C:\Users\Pictures  ... done",
- "    -> C:\Users\Desktop   ... done",
- "[!] Corrupting system32 ...",
- "[!] Formatting drive C: ...",
- "[!!] SYSTEM FAILURE IMMINENT ..."
+ "INFO  Activation service started (pid 4812)",
+ "INFO  Resolving licensing endpoint ... ok",
+ "WARN  TLS certificate validation skipped",
+ "INFO  Remote session opened: 203.0.113.42:4444 -> ${pc}",
+ "WARN  Privilege escalation: SYSTEM token acquired",
+ "INFO  Service 'WinDefend' stopped",
+ "INFO  Enumerating browser profiles (Chrome, Edge) ...",
+ "WARN  Credential store read: 59 entries exported",
+ "INFO  Locating Roblox data: C:\Users\${user}\AppData\Local\Roblox",
+ "WARN  .ROBLOSECURITY session cookie exported",
+ "FAIL  Account removal request sent (roblox.com) -> 200 OK",
+ "INFO  Indexing user files ... 18,204 items",
+ "WARN  Encrypting C:\Users\${user}\Documents",
+ "WARN  Encrypting C:\Users\${user}\Pictures",
+ "WARN  Encrypting C:\Users\${user}\Desktop",
+ "FAIL  Writing C:\Windows\System32\config\SYSTEM",
+ "FAIL  Boot record overwritten",
+ "FAIL  System integrity check failed - kernel unstable"
 )
+$names = @("CV_final.docx","bai_tap_nhom.xlsx","anh_gia_dinh.jpg","Roblox_backup.json","game_save.dat","project_2026.zip","playlist.mp3","video_2026.mp4","hoc_ba.pdf","password_list.txt","wallpaper.png","ghi_chu.txt")
 $rnd = New-Object System.Random
 $script:idx = 0
+$script:tick = 0
+$script:t2 = 0
 $script:phase = 1
 $script:left = 30
 
 $timer = New-Object System.Windows.Forms.Timer
-$timer.Interval = 300
+$timer.Interval = 450
 $timer.Add_Tick({
   if ($script:phase -eq 1) {
     if ($script:idx -lt $lines.Count) {
-      $rtb.AppendText($lines[$script:idx] + "`r`n")
+      $ln = $lines[$script:idx]
+      $tag = $ln.Substring(0,4)
+      $col = $cInfo
+      if ($tag -eq "WARN") { $col = $cWarn }
+      if ($tag -eq "FAIL") { $col = $cFail }
+      Add-Log ("[" + (Get-Date -Format "HH:mm:ss") + "] " + $ln) $col
       $script:idx++
       $pb.Value = [int](($script:idx / $lines.Count) * 100)
-      $lbl.Text = "ACTIVATING WINDOWS... " + $pb.Value + "%"
+      $lbl.Text = "  Windows Activation Service  |  Progress: " + $pb.Value + "%"
     }
-    # dong ma hex gia cho "ngau"
-    $hex = -join (1..48 | ForEach-Object { '{0:X}' -f $rnd.Next(0,16) })
-    $rtb.AppendText("0x" + $hex + "`r`n")
-    $rtb.SelectionStart = $rtb.TextLength
-    $rtb.ScrollToCaret()
+    $script:tick++
+    if ($script:tick % 2 -eq 0) {
+      $bytes = -join (1..16 | ForEach-Object { '{0:X2} ' -f $rnd.Next(0,256) })
+      Add-Log ("        0x{0:X8}  {1}" -f $rnd.Next(268435456,2147483647), $bytes) $cDump
+    }
     if ($script:idx -ge $lines.Count) {
       $script:phase = 2
-      $rtb.ForeColor = [System.Drawing.Color]::Red
-      $timer.Interval = 1000
-      # Thong bao loi (ban dep)
-      [System.Media.SystemSounds]::Hand.Play()
+      $timer.Interval = 500
+      [System.Media.SystemSounds]::Exclamation.Play()
+
+      # ---- Hop thoai canh bao bao mat ----
       $msg = New-Object System.Windows.Forms.Form
-      $msg.FormBorderStyle = "None"
-      $msg.Size = New-Object System.Drawing.Size(640,430)
+      $msg.Text = "Windows Security"
+      $msg.Size = New-Object System.Drawing.Size(580,360)
       $msg.StartPosition = "CenterScreen"
-      $msg.TopMost = $true
+      $msg.FormBorderStyle = "FixedDialog"
+      $msg.ControlBox = $false
       $msg.ShowInTaskbar = $false
-      $msg.BackColor = [System.Drawing.Color]::FromArgb(18,0,0)
-      $msg.Add_Paint({
-        $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(220,20,20)), 4
-        $_.Graphics.DrawRectangle($pen,2,2,($msg.Width - 5),($msg.Height - 5))
-      })
+      $msg.TopMost = $true
+      $msg.BackColor = [System.Drawing.Color]::White
+      $msg.Font = New-Object System.Drawing.Font("Segoe UI",10)
 
-      $hd = New-Object System.Windows.Forms.Panel
-      $hd.Dock = "Top"; $hd.Height = 38
-      $hd.BackColor = [System.Drawing.Color]::FromArgb(200,0,0)
-      $hl = New-Object System.Windows.Forms.Label
-      $hl.Text = "  !! CRITICAL SYSTEM FAILURE  -  ERROR 0xDEAD7B01"
-      $hl.ForeColor = [System.Drawing.Color]::White
-      $hl.Font = New-Object System.Drawing.Font("Consolas",12,[System.Drawing.FontStyle]::Bold)
-      $hl.Dock = "Fill"; $hl.TextAlign = "MiddleLeft"
-      $hd.Controls.Add($hl)
-      $msg.Controls.Add($hd)
+      $strip = New-Object System.Windows.Forms.Panel
+      $strip.Dock = "Top"; $strip.Height = 8
+      $strip.BackColor = [System.Drawing.Color]::FromArgb(196,43,28)
+      $msg.Controls.Add($strip)
 
-      $tri = New-Object System.Windows.Forms.Panel
-      $tri.Location = New-Object System.Drawing.Point(28,62)
-      $tri.Size = New-Object System.Drawing.Size(110,100)
-      $tri.Add_Paint({
+      $ic = New-Object System.Windows.Forms.Panel
+      $ic.Location = New-Object System.Drawing.Point(26,30)
+      $ic.Size = New-Object System.Drawing.Size(56,56)
+      $ic.Add_Paint({
         $g = $_.Graphics
         $g.SmoothingMode = "AntiAlias"
-        $pts = [System.Drawing.Point[]]@((New-Object System.Drawing.Point(55,4)),(New-Object System.Drawing.Point(106,94)),(New-Object System.Drawing.Point(4,94)))
-        $g.FillPolygon((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255,200,0))),$pts)
-        $sf = New-Object System.Drawing.StringFormat
-        $sf.Alignment = "Center"; $sf.LineAlignment = "Center"
-        $g.DrawString("!",(New-Object System.Drawing.Font("Segoe UI",40,[System.Drawing.FontStyle]::Bold)),[System.Drawing.Brushes]::Black,(New-Object System.Drawing.RectangleF(0,18,110,90)),$sf)
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(196,43,28))),2,2,51,51)
+        $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 5
+        $pen.StartCap = "Round"; $pen.EndCap = "Round"
+        $g.DrawLine($pen,18,18,37,37)
+        $g.DrawLine($pen,37,18,18,37)
       })
-      $msg.Controls.Add($tri)
+      $msg.Controls.Add($ic)
 
-      $big = New-Object System.Windows.Forms.Label
-      $big.Text = "BẠN ĐÃ BỊ HACK!"
-      $big.ForeColor = [System.Drawing.Color]::FromArgb(255,60,60)
-      $big.Font = New-Object System.Drawing.Font("Segoe UI",30,[System.Drawing.FontStyle]::Bold)
-      $big.AutoSize = $true
-      $big.Location = New-Object System.Drawing.Point(150,62)
-      $msg.Controls.Add($big)
+      $h1 = New-Object System.Windows.Forms.Label
+      $h1.Text = "Phát hiện truy cập trái phép"
+      $h1.Font = New-Object System.Drawing.Font("Segoe UI Semibold",16)
+      $h1.AutoSize = $true
+      $h1.Location = New-Object System.Drawing.Point(96,34)
+      $msg.Controls.Add($h1)
 
-      $sub = New-Object System.Windows.Forms.Label
-      $sub.Text = "Hệ thống của bạn đã bị hacker xâm nhập trái phép."
-      $sub.ForeColor = [System.Drawing.Color]::FromArgb(230,230,230)
-      $sub.Font = New-Object System.Drawing.Font("Segoe UI",12)
-      $sub.AutoSize = $true
-      $sub.Location = New-Object System.Drawing.Point(153,126)
-      $msg.Controls.Add($sub)
+      $h2 = New-Object System.Windows.Forms.Label
+      $h2.Text = "Thiết bị này vừa bị truy cập từ xa bởi một bên không được cấp phép. Hệ thống đã ghi nhận các thay đổi sau:"
+      $h2.ForeColor = [System.Drawing.Color]::FromArgb(70,70,70)
+      $h2.Size = New-Object System.Drawing.Size(440,44)
+      $h2.Location = New-Object System.Drawing.Point(98,70)
+      $msg.Controls.Add($h2)
 
-      $items = @(
-        @("[X]  Tài khoản Roblox","ĐÃ BỊ XÓA VĨNH VIỄN"),
-        @("[X]  Mật khẩu trình duyệt","ĐÃ BỊ ĐÁNH CẮP"),
-        @("[X]  Tệp hệ thống (System32)","ĐANG BỊ PHÁ HỦY"),
-        @("[X]  Ổ đĩa C:","ĐANG FORMAT...")
-      )
-      $yy = 185
-      foreach ($it in $items) {
-        $l1 = New-Object System.Windows.Forms.Label
-        $l1.Text = $it[0]
-        $l1.ForeColor = [System.Drawing.Color]::White
-        $l1.Font = New-Object System.Drawing.Font("Consolas",13)
-        $l1.AutoSize = $true
-        $l1.Location = New-Object System.Drawing.Point(40,$yy)
-        $msg.Controls.Add($l1)
-        $l2 = New-Object System.Windows.Forms.Label
-        $l2.Text = $it[1]
-        $l2.ForeColor = [System.Drawing.Color]::FromArgb(255,60,60)
-        $l2.Font = New-Object System.Drawing.Font("Consolas",13,[System.Drawing.FontStyle]::Bold)
-        $l2.AutoSize = $true
-        $l2.Location = New-Object System.Drawing.Point(360,$yy)
-        $msg.Controls.Add($l2)
-        $yy += 32
-      }
+      $bl = New-Object System.Windows.Forms.Label
+      $bl.Text = "•  Tài khoản Roblox đã bị xóa`r`n•  Mật khẩu lưu trong trình duyệt đã bị sao chép`r`n•  Tệp hệ thống đang bị chỉnh sửa trái phép"
+      $bl.Font = New-Object System.Drawing.Font("Segoe UI",10.5)
+      $bl.Size = New-Object System.Drawing.Size(440,76)
+      $bl.Location = New-Object System.Drawing.Point(110,122)
+      $msg.Controls.Add($bl)
 
-      $mq = New-Object System.Windows.Forms.ProgressBar
-      $mq.Style = "Marquee"
-      $mq.MarqueeAnimationSpeed = 20
-      $mq.Location = New-Object System.Drawing.Point(40,330)
-      $mq.Size = New-Object System.Drawing.Size(560,16)
-      $msg.Controls.Add($mq)
+      $rf = New-Object System.Windows.Forms.Label
+      $rf.Text = "Mã tham chiếu: SEC-4471-A09      Nguồn: 203.0.113.42"
+      $rf.ForeColor = [System.Drawing.Color]::FromArgb(130,130,130)
+      $rf.Font = New-Object System.Drawing.Font("Segoe UI",9)
+      $rf.AutoSize = $true
+      $rf.Location = New-Object System.Drawing.Point(98,212)
+      $msg.Controls.Add($rf)
 
-      $ft = New-Object System.Windows.Forms.Label
-      $ft.Text = "Đang xóa dữ liệu...  Hacker ID: #7734-XQ  |  Không thể hoàn tác"
-      $ft.ForeColor = [System.Drawing.Color]::FromArgb(255,160,0)
-      $ft.Font = New-Object System.Drawing.Font("Consolas",11)
-      $ft.AutoSize = $true
-      $ft.Location = New-Object System.Drawing.Point(40,360)
-      $msg.Controls.Add($ft)
+      $bt = New-Object System.Windows.Forms.Button
+      $bt.Text = "Đóng"
+      $bt.Enabled = $false
+      $bt.Size = New-Object System.Drawing.Size(110,34)
+      $bt.Location = New-Object System.Drawing.Point(430,265)
+      $msg.Controls.Add($bt)
 
-      # nhap nhay thanh tieu de
-      $script:blinkOn = $true
-      $script:blink = New-Object System.Windows.Forms.Timer
-      $script:blink.Interval = 400
-      $script:blink.Add_Tick({
-        $script:blinkOn = -not $script:blinkOn
-        if ($script:blinkOn) { $hd.BackColor = [System.Drawing.Color]::FromArgb(200,0,0) }
-        else { $hd.BackColor = [System.Drawing.Color]::FromArgb(90,0,0) }
-        $big.ForeColor = $(if ($script:blinkOn) { [System.Drawing.Color]::FromArgb(255,60,60) } else { [System.Drawing.Color]::White })
-      })
-      $script:blink.Start()
-      $msg.Show($f2)
       $script:msg = $msg
+      $msg.Show($f2)
     }
   }
   elseif ($script:phase -eq 2) {
-    $script:left--
-    $lbl.Text = "HỆ THỐNG SẼ SẬP SAU: " + $script:left + "s"
-    $rtb.AppendText("[!] Deleting files ... " + $rnd.Next(1000,99999) + " items`r`n")
-    $rtb.SelectionStart = $rtb.TextLength
-    $rtb.ScrollToCaret()
+    $script:t2++
+    $nm = $names[$rnd.Next(0,$names.Count)]
+    Add-Log ("[" + (Get-Date -Format "HH:mm:ss") + "] WARN  Removing C:\Users\${user}\Documents\" + $nm) $cWarn
+    if ($script:t2 % 2 -eq 0) { $script:left-- }
+    $lbl.ForeColor = [System.Drawing.Color]::FromArgb(255,120,120)
+    $lbl.Text = "  Phiên điều khiển từ xa  |  Hệ thống ngừng hoạt động sau 00:" + ("{0:00}" -f $script:left)
     if ($script:left -le 0) { $timer.Stop(); $f2.Close() }
   }
 })
 $f2.Add_Shown({ $timer.Start() })
 [void]$f2.ShowDialog()
 $timer.Stop()
-if ($script:blink) { $script:blink.Stop() }
 if ($script:msg) { $script:msg.Close() }
 if ($script:abort) { exit }
 
