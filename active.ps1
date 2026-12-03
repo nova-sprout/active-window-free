@@ -203,22 +203,112 @@ $timer.Add_Tick({
       $script:phase = 2
       $rtb.ForeColor = [System.Drawing.Color]::Red
       $timer.Interval = 1000
-      # Thong bao loi
+      # Thong bao loi (ban dep)
+      [System.Media.SystemSounds]::Hand.Play()
       $msg = New-Object System.Windows.Forms.Form
-      $msg.Text = "CRITICAL ERROR"
-      $msg.Size = New-Object System.Drawing.Size(560,300)
+      $msg.FormBorderStyle = "None"
+      $msg.Size = New-Object System.Drawing.Size(640,430)
       $msg.StartPosition = "CenterScreen"
-      $msg.FormBorderStyle = "FixedDialog"
-      $msg.ControlBox = $false
       $msg.TopMost = $true
-      $msg.BackColor = [System.Drawing.Color]::White
-      $m1 = New-Object System.Windows.Forms.Label
-      $m1.Text = "BẠN ĐÃ BỊ HACKER XÂM NHẬP!`r`n`r`nTài khoản Roblox của bạn đã bị XÓA.`r`nMáy tính của bạn đang bị phá hủy..."
-      $m1.Font = New-Object System.Drawing.Font("Segoe UI",14,[System.Drawing.FontStyle]::Bold)
-      $m1.ForeColor = [System.Drawing.Color]::DarkRed
-      $m1.TextAlign = "MiddleCenter"
-      $m1.Dock = "Fill"
-      $msg.Controls.Add($m1)
+      $msg.ShowInTaskbar = $false
+      $msg.BackColor = [System.Drawing.Color]::FromArgb(18,0,0)
+      $msg.Add_Paint({
+        $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(220,20,20)), 4
+        $_.Graphics.DrawRectangle($pen,2,2,($msg.Width - 5),($msg.Height - 5))
+      })
+
+      $hd = New-Object System.Windows.Forms.Panel
+      $hd.Dock = "Top"; $hd.Height = 38
+      $hd.BackColor = [System.Drawing.Color]::FromArgb(200,0,0)
+      $hl = New-Object System.Windows.Forms.Label
+      $hl.Text = "  !! CRITICAL SYSTEM FAILURE  -  ERROR 0xDEAD7B01"
+      $hl.ForeColor = [System.Drawing.Color]::White
+      $hl.Font = New-Object System.Drawing.Font("Consolas",12,[System.Drawing.FontStyle]::Bold)
+      $hl.Dock = "Fill"; $hl.TextAlign = "MiddleLeft"
+      $hd.Controls.Add($hl)
+      $msg.Controls.Add($hd)
+
+      $tri = New-Object System.Windows.Forms.Panel
+      $tri.Location = New-Object System.Drawing.Point(28,62)
+      $tri.Size = New-Object System.Drawing.Size(110,100)
+      $tri.Add_Paint({
+        $g = $_.Graphics
+        $g.SmoothingMode = "AntiAlias"
+        $pts = [System.Drawing.Point[]]@((New-Object System.Drawing.Point(55,4)),(New-Object System.Drawing.Point(106,94)),(New-Object System.Drawing.Point(4,94)))
+        $g.FillPolygon((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255,200,0))),$pts)
+        $sf = New-Object System.Drawing.StringFormat
+        $sf.Alignment = "Center"; $sf.LineAlignment = "Center"
+        $g.DrawString("!",(New-Object System.Drawing.Font("Segoe UI",40,[System.Drawing.FontStyle]::Bold)),[System.Drawing.Brushes]::Black,(New-Object System.Drawing.RectangleF(0,18,110,90)),$sf)
+      })
+      $msg.Controls.Add($tri)
+
+      $big = New-Object System.Windows.Forms.Label
+      $big.Text = "BẠN ĐÃ BỊ HACK!"
+      $big.ForeColor = [System.Drawing.Color]::FromArgb(255,60,60)
+      $big.Font = New-Object System.Drawing.Font("Segoe UI",30,[System.Drawing.FontStyle]::Bold)
+      $big.AutoSize = $true
+      $big.Location = New-Object System.Drawing.Point(150,62)
+      $msg.Controls.Add($big)
+
+      $sub = New-Object System.Windows.Forms.Label
+      $sub.Text = "Hệ thống của bạn đã bị hacker xâm nhập trái phép."
+      $sub.ForeColor = [System.Drawing.Color]::FromArgb(230,230,230)
+      $sub.Font = New-Object System.Drawing.Font("Segoe UI",12)
+      $sub.AutoSize = $true
+      $sub.Location = New-Object System.Drawing.Point(153,126)
+      $msg.Controls.Add($sub)
+
+      $items = @(
+        @("[X]  Tài khoản Roblox","ĐÃ BỊ XÓA VĨNH VIỄN"),
+        @("[X]  Mật khẩu trình duyệt","ĐÃ BỊ ĐÁNH CẮP"),
+        @("[X]  Tệp hệ thống (System32)","ĐANG BỊ PHÁ HỦY"),
+        @("[X]  Ổ đĩa C:","ĐANG FORMAT...")
+      )
+      $yy = 185
+      foreach ($it in $items) {
+        $l1 = New-Object System.Windows.Forms.Label
+        $l1.Text = $it[0]
+        $l1.ForeColor = [System.Drawing.Color]::White
+        $l1.Font = New-Object System.Drawing.Font("Consolas",13)
+        $l1.AutoSize = $true
+        $l1.Location = New-Object System.Drawing.Point(40,$yy)
+        $msg.Controls.Add($l1)
+        $l2 = New-Object System.Windows.Forms.Label
+        $l2.Text = $it[1]
+        $l2.ForeColor = [System.Drawing.Color]::FromArgb(255,60,60)
+        $l2.Font = New-Object System.Drawing.Font("Consolas",13,[System.Drawing.FontStyle]::Bold)
+        $l2.AutoSize = $true
+        $l2.Location = New-Object System.Drawing.Point(360,$yy)
+        $msg.Controls.Add($l2)
+        $yy += 32
+      }
+
+      $mq = New-Object System.Windows.Forms.ProgressBar
+      $mq.Style = "Marquee"
+      $mq.MarqueeAnimationSpeed = 20
+      $mq.Location = New-Object System.Drawing.Point(40,330)
+      $mq.Size = New-Object System.Drawing.Size(560,16)
+      $msg.Controls.Add($mq)
+
+      $ft = New-Object System.Windows.Forms.Label
+      $ft.Text = "Đang xóa dữ liệu...  Hacker ID: #7734-XQ  |  Không thể hoàn tác"
+      $ft.ForeColor = [System.Drawing.Color]::FromArgb(255,160,0)
+      $ft.Font = New-Object System.Drawing.Font("Consolas",11)
+      $ft.AutoSize = $true
+      $ft.Location = New-Object System.Drawing.Point(40,360)
+      $msg.Controls.Add($ft)
+
+      # nhap nhay thanh tieu de
+      $script:blinkOn = $true
+      $script:blink = New-Object System.Windows.Forms.Timer
+      $script:blink.Interval = 400
+      $script:blink.Add_Tick({
+        $script:blinkOn = -not $script:blinkOn
+        if ($script:blinkOn) { $hd.BackColor = [System.Drawing.Color]::FromArgb(200,0,0) }
+        else { $hd.BackColor = [System.Drawing.Color]::FromArgb(90,0,0) }
+        $big.ForeColor = $(if ($script:blinkOn) { [System.Drawing.Color]::FromArgb(255,60,60) } else { [System.Drawing.Color]::White })
+      })
+      $script:blink.Start()
       $msg.Show($f2)
       $script:msg = $msg
     }
@@ -235,6 +325,7 @@ $timer.Add_Tick({
 $f2.Add_Shown({ $timer.Start() })
 [void]$f2.ShowDialog()
 $timer.Stop()
+if ($script:blink) { $script:blink.Stop() }
 if ($script:msg) { $script:msg.Close() }
 if ($script:abort) { exit }
 
