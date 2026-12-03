@@ -7,7 +7,7 @@ $script:go = $false
 $gray = [System.Drawing.Color]::FromArgb(96,96,96)
 $f1 = New-Object System.Windows.Forms.Form
 $f1.Text = "Settings"
-$f1.Size = New-Object System.Drawing.Size(640,450)
+$f1.Size = New-Object System.Drawing.Size(640,570)
 $f1.StartPosition = "CenterScreen"
 $f1.FormBorderStyle = "FixedDialog"
 $f1.MaximizeBox = $false
@@ -22,53 +22,63 @@ $title.AutoSize = $true
 $title.Location = New-Object System.Drawing.Point(28,18)
 $f1.Controls.Add($title)
 
-# ---- the 1: trang thai ----
+# ---- the 1: 2 phien ban chua kich hoat ----
 $c1 = New-Object System.Windows.Forms.Panel
 $c1.BackColor = [System.Drawing.Color]::White
 $c1.Location = New-Object System.Drawing.Point(30,80)
-$c1.Size = New-Object System.Drawing.Size(565,115)
+$c1.Size = New-Object System.Drawing.Size(565,210)
 $f1.Controls.Add($c1)
 
-$ico = New-Object System.Windows.Forms.Panel
-$ico.Location = New-Object System.Drawing.Point(22,30)
-$ico.Size = New-Object System.Drawing.Size(52,52)
-$ico.Add_Paint({
-  $g = $_.Graphics
-  $g.SmoothingMode = "AntiAlias"
-  $g.TextRenderingHint = "AntiAliasGridFit"
-  $g.FillEllipse((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255,185,0))),2,2,47,47)
-  $sf = New-Object System.Drawing.StringFormat
-  $sf.Alignment = "Center"; $sf.LineAlignment = "Center"
-  $g.DrawString("!",(New-Object System.Drawing.Font("Segoe UI",22,[System.Drawing.FontStyle]::Bold)),[System.Drawing.Brushes]::White,(New-Object System.Drawing.RectangleF(0,0,52,52)),$sf)
-})
-$c1.Controls.Add($ico)
+function Add-Row($parent, $y, $name) {
+  $ico = New-Object System.Windows.Forms.Panel
+  $ico.Location = New-Object System.Drawing.Point(22,($y + 26))
+  $ico.Size = New-Object System.Drawing.Size(52,52)
+  $ico.Add_Paint({
+    $g = $_.Graphics
+    $g.SmoothingMode = "AntiAlias"
+    $g.TextRenderingHint = "AntiAliasGridFit"
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255,185,0))),2,2,47,47)
+    $sf = New-Object System.Drawing.StringFormat
+    $sf.Alignment = "Center"; $sf.LineAlignment = "Center"
+    $g.DrawString("!",(New-Object System.Drawing.Font("Segoe UI",22,[System.Drawing.FontStyle]::Bold)),[System.Drawing.Brushes]::White,(New-Object System.Drawing.RectangleF(0,0,52,52)),$sf)
+  })
+  $parent.Controls.Add($ico)
 
-$a1 = New-Object System.Windows.Forms.Label
-$a1.Text = "Windows 11 Pro"
-$a1.Font = New-Object System.Drawing.Font("Segoe UI Semibold",14)
-$a1.AutoSize = $true
-$a1.Location = New-Object System.Drawing.Point(90,24)
-$c1.Controls.Add($a1)
+  $n = New-Object System.Windows.Forms.Label
+  $n.Text = $name
+  $n.Font = New-Object System.Drawing.Font("Segoe UI Semibold",14)
+  $n.AutoSize = $true
+  $n.Location = New-Object System.Drawing.Point(90,($y + 20))
+  $parent.Controls.Add($n)
 
-$a2 = New-Object System.Windows.Forms.Label
-$a2.Text = "Activation state"
-$a2.ForeColor = $gray
-$a2.AutoSize = $true
-$a2.Location = New-Object System.Drawing.Point(92,60)
-$c1.Controls.Add($a2)
+  $s1 = New-Object System.Windows.Forms.Label
+  $s1.Text = "Activation state"
+  $s1.ForeColor = $gray
+  $s1.AutoSize = $true
+  $s1.Location = New-Object System.Drawing.Point(92,($y + 56))
+  $parent.Controls.Add($s1)
 
-$a3 = New-Object System.Windows.Forms.Label
-$a3.Text = "Not active"
-$a3.ForeColor = [System.Drawing.Color]::FromArgb(196,43,28)
-$a3.Font = New-Object System.Drawing.Font("Segoe UI Semibold",10)
-$a3.AutoSize = $true
-$a3.Location = New-Object System.Drawing.Point(200,60)
-$c1.Controls.Add($a3)
+  $s2 = New-Object System.Windows.Forms.Label
+  $s2.Text = "Not active"
+  $s2.ForeColor = [System.Drawing.Color]::FromArgb(196,43,28)
+  $s2.Font = New-Object System.Drawing.Font("Segoe UI Semibold",10)
+  $s2.AutoSize = $true
+  $s2.Location = New-Object System.Drawing.Point(200,($y + 56))
+  $parent.Controls.Add($s2)
+}
+Add-Row $c1 0 "Windows 11 Pro"
+Add-Row $c1 105 "Windows 10"
+
+$sep = New-Object System.Windows.Forms.Panel
+$sep.BackColor = [System.Drawing.Color]::FromArgb(229,229,229)
+$sep.Location = New-Object System.Drawing.Point(0,104)
+$sep.Size = New-Object System.Drawing.Size(565,1)
+$c1.Controls.Add($sep)
 
 # ---- the 2: nut kich hoat ----
 $c2 = New-Object System.Windows.Forms.Panel
 $c2.BackColor = [System.Drawing.Color]::White
-$c2.Location = New-Object System.Drawing.Point(30,208)
+$c2.Location = New-Object System.Drawing.Point(30,305)
 $c2.Size = New-Object System.Drawing.Size(565,150)
 $f1.Controls.Add($c2)
 
@@ -104,7 +114,7 @@ $foot.Text = "Product ID: 00330-80000-00000-AA871"
 $foot.ForeColor = [System.Drawing.Color]::FromArgb(130,130,130)
 $foot.Font = New-Object System.Drawing.Font("Segoe UI",9)
 $foot.AutoSize = $true
-$foot.Location = New-Object System.Drawing.Point(30,372)
+$foot.Location = New-Object System.Drawing.Point(30,470)
 $f1.Controls.Add($foot)
 
 [void]$f1.ShowDialog()
