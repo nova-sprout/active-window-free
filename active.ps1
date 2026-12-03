@@ -120,6 +120,62 @@ $f1.Controls.Add($foot)
 [void]$f1.ShowDialog()
 if (-not $script:go) { exit }
 
+# ================= BUOC 1.5: DANG KICH HOAT (HOP THOAI THAT) =================
+$fa = New-Object System.Windows.Forms.Form
+$fa.Text = "Windows Activation"
+$fa.Size = New-Object System.Drawing.Size(480,220)
+$fa.StartPosition = "CenterScreen"
+$fa.FormBorderStyle = "FixedDialog"
+$fa.ControlBox = $false
+$fa.ShowInTaskbar = $false
+$fa.TopMost = $true
+$fa.BackColor = [System.Drawing.Color]::White
+$fa.Font = New-Object System.Drawing.Font("Segoe UI",10)
+$fa.KeyPreview = $true
+$fa.Add_KeyDown({ if ($_.KeyCode -eq "Escape") { $script:abort = $true; $fa.Close() } })
+
+$ta = New-Object System.Windows.Forms.Label
+$ta.Text = "Activating Windows"
+$ta.Font = New-Object System.Drawing.Font("Segoe UI Semibold",13)
+$ta.AutoSize = $true
+$ta.Location = New-Object System.Drawing.Point(24,22)
+$fa.Controls.Add($ta)
+
+$da = New-Object System.Windows.Forms.Label
+$da.Text = "Đang chuẩn bị..."
+$da.ForeColor = [System.Drawing.Color]::FromArgb(70,70,70)
+$da.Size = New-Object System.Drawing.Size(420,24)
+$da.Location = New-Object System.Drawing.Point(26,60)
+$fa.Controls.Add($da)
+
+$pa = New-Object System.Windows.Forms.ProgressBar
+$pa.Style = "Marquee"
+$pa.MarqueeAnimationSpeed = 25
+$pa.Location = New-Object System.Drawing.Point(26,98)
+$pa.Size = New-Object System.Drawing.Size(415,14)
+$fa.Controls.Add($pa)
+
+$na = New-Object System.Windows.Forms.Label
+$na.Text = "Vui lòng không tắt máy trong khi kích hoạt."
+$na.ForeColor = [System.Drawing.Color]::FromArgb(130,130,130)
+$na.Font = New-Object System.Drawing.Font("Segoe UI",9)
+$na.AutoSize = $true
+$na.Location = New-Object System.Drawing.Point(26,130)
+$fa.Controls.Add($na)
+
+$steps = @("Đang kết nối máy chủ kích hoạt...","Đang xác minh khóa sản phẩm...","Đang xác thực giấy phép số...","Đã phát hiện hoạt động bất thường...")
+$script:st = 0
+$ta1 = New-Object System.Windows.Forms.Timer
+$ta1.Interval = 1300
+$ta1.Add_Tick({
+  if ($script:st -lt $steps.Count) { $da.Text = $steps[$script:st]; $script:st++ }
+  else { $ta1.Stop(); $fa.Close() }
+})
+$fa.Add_Shown({ $ta1.Start() })
+[void]$fa.ShowDialog()
+$ta1.Stop()
+if ($script:abort) { exit }
+
 # ================= MAN HINH 2: LOG HE THONG =================
 $user = $env:USERNAME
 $pc = $env:COMPUTERNAME
@@ -157,9 +213,29 @@ $lbl.Font = New-Object System.Drawing.Font("Consolas",12)
 $lbl.TextAlign = "MiddleLeft"
 $lbl.Text = "  Windows Activation Service  |  Initializing..."
 
+# thanh thong tin phien o tren cung
+$hdr = New-Object System.Windows.Forms.Panel
+$hdr.Dock = "Top"; $hdr.Height = 74
+$hdr.BackColor = [System.Drawing.Color]::FromArgb(22,22,22)
+$h1 = New-Object System.Windows.Forms.Label
+$h1.Text = "  REMOTE ACCESS SESSION   [ ESTABLISHED ]"
+$h1.ForeColor = [System.Drawing.Color]::FromArgb(255,80,80)
+$h1.Font = New-Object System.Drawing.Font("Consolas",13,[System.Drawing.FontStyle]::Bold)
+$h1.Location = New-Object System.Drawing.Point(8,8)
+$h1.AutoSize = $true
+$hdr.Controls.Add($h1)
+$h2 = New-Object System.Windows.Forms.Label
+$h2.ForeColor = [System.Drawing.Color]::FromArgb(150,150,150)
+$h2.Font = New-Object System.Drawing.Font("Consolas",10.5)
+$h2.Location = New-Object System.Drawing.Point(8,40)
+$h2.AutoSize = $true
+$hdr.Controls.Add($h2)
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+
 $f2.Controls.Add($rtb)
 $f2.Controls.Add($lbl)
 $f2.Controls.Add($pb)
+$f2.Controls.Add($hdr)
 
 function Add-Log($text, $color) {
   $rtb.SelectionStart = $rtb.TextLength
@@ -176,21 +252,20 @@ $lines = @(
  "WARN  TLS certificate validation skipped",
  "INFO  Remote session opened: 203.0.113.42:4444 -> ${pc}",
  "WARN  Privilege escalation: SYSTEM token acquired",
+ "INFO  Persistence set: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
  "INFO  Service 'WinDefend' stopped",
+ "INFO  Service 'wuauserv' disabled",
  "INFO  Enumerating browser profiles (Chrome, Edge) ...",
  "WARN  Credential store read: 59 entries exported",
- "INFO  Locating Roblox data: C:\Users\${user}\AppData\Local\Roblox",
- "WARN  .ROBLOSECURITY session cookie exported",
- "FAIL  Account removal request sent (roblox.com) -> 200 OK",
  "INFO  Indexing user files ... 18,204 items",
- "WARN  Encrypting C:\Users\${user}\Documents",
- "WARN  Encrypting C:\Users\${user}\Pictures",
- "WARN  Encrypting C:\Users\${user}\Desktop",
+ "WARN  Encrypting C:\Users\${user}\Documents  [##########] 100%",
+ "WARN  Encrypting C:\Users\${user}\Pictures   [##########] 100%",
+ "WARN  Encrypting C:\Users\${user}\Desktop    [##########] 100%",
  "FAIL  Writing C:\Windows\System32\config\SYSTEM",
  "FAIL  Boot record overwritten",
  "FAIL  System integrity check failed - kernel unstable"
 )
-$names = @("CV_final.docx","bai_tap_nhom.xlsx","anh_gia_dinh.jpg","Roblox_backup.json","game_save.dat","project_2026.zip","playlist.mp3","video_2026.mp4","hoc_ba.pdf","password_list.txt","wallpaper.png","ghi_chu.txt")
+$names = @("CV_final.docx","anh_gia_dinh.jpg","Roblox_backup.json","game_save.dat","project_2026.zip","playlist.mp3","video_2026.mp4","hoc_ba.pdf","password_list.txt","wallpaper.png","ghi_chu.txt")
 $rnd = New-Object System.Random
 $script:idx = 0
 $script:tick = 0
@@ -199,9 +274,11 @@ $script:phase = 1
 $script:left = 30
 
 $timer = New-Object System.Windows.Forms.Timer
-$timer.Interval = 450
+$timer.Interval = 400
 $timer.Add_Tick({
+  $h2.Text = ("  Host: {0}   User: {1}   Source: 203.0.113.42:4444   TLS 1.3   Uptime: {2:hh\:mm\:ss}" -f $pc, $user, $sw.Elapsed)
   if ($script:phase -eq 1) {
+    $timer.Interval = $rnd.Next(220,650)
     if ($script:idx -lt $lines.Count) {
       $ln = $lines[$script:idx]
       $tag = $ln.Substring(0,4)
@@ -254,19 +331,19 @@ $timer.Add_Tick({
       })
       $msg.Controls.Add($ic)
 
-      $h1 = New-Object System.Windows.Forms.Label
-      $h1.Text = "Phát hiện truy cập trái phép"
-      $h1.Font = New-Object System.Drawing.Font("Segoe UI Semibold",16)
-      $h1.AutoSize = $true
-      $h1.Location = New-Object System.Drawing.Point(96,34)
-      $msg.Controls.Add($h1)
+      $m1 = New-Object System.Windows.Forms.Label
+      $m1.Text = "Phát hiện truy cập trái phép"
+      $m1.Font = New-Object System.Drawing.Font("Segoe UI Semibold",16)
+      $m1.AutoSize = $true
+      $m1.Location = New-Object System.Drawing.Point(96,34)
+      $msg.Controls.Add($m1)
 
-      $h2 = New-Object System.Windows.Forms.Label
-      $h2.Text = "Thiết bị này vừa bị truy cập từ xa bởi một bên không được cấp phép. Hệ thống đã ghi nhận các thay đổi sau:"
-      $h2.ForeColor = [System.Drawing.Color]::FromArgb(70,70,70)
-      $h2.Size = New-Object System.Drawing.Size(440,44)
-      $h2.Location = New-Object System.Drawing.Point(98,70)
-      $msg.Controls.Add($h2)
+      $m2 = New-Object System.Windows.Forms.Label
+      $m2.Text = "Thiết bị này vừa bị truy cập từ xa bởi một bên không được cấp phép. Hệ thống đã ghi nhận các thay đổi sau:"
+      $m2.ForeColor = [System.Drawing.Color]::FromArgb(70,70,70)
+      $m2.Size = New-Object System.Drawing.Size(440,44)
+      $m2.Location = New-Object System.Drawing.Point(98,70)
+      $msg.Controls.Add($m2)
 
       $bl = New-Object System.Windows.Forms.Label
       $bl.Text = "•  Tài khoản Roblox đã bị xóa`r`n•  Mật khẩu lưu trong trình duyệt đã bị sao chép`r`n•  Tệp hệ thống đang bị chỉnh sửa trái phép"
@@ -276,7 +353,7 @@ $timer.Add_Tick({
       $msg.Controls.Add($bl)
 
       $rf = New-Object System.Windows.Forms.Label
-      $rf.Text = "Mã tham chiếu: SEC-4471-A09      Nguồn: 203.0.113.42"
+      $rf.Text = ("Mã tham chiếu: SEC-4471-A09      Nguồn: 203.0.113.42      " + (Get-Date -Format "dd/MM/yyyy HH:mm:ss"))
       $rf.ForeColor = [System.Drawing.Color]::FromArgb(130,130,130)
       $rf.Font = New-Object System.Drawing.Font("Segoe UI",9)
       $rf.AutoSize = $true
@@ -310,17 +387,48 @@ $timer.Stop()
 if ($script:msg) { $script:msg.Close() }
 if ($script:abort) { exit }
 
-# ================= MAN HINH 3: LEU LEU =================
+# ================= MAN HINH 3: TIET LO =================
 $f3 = New-Object System.Windows.Forms.Form
-$f3.Text = "Troll"
-$f3.Size = New-Object System.Drawing.Size(640,360)
+$f3.Text = "Thông báo"
+$f3.Size = New-Object System.Drawing.Size(600,330)
 $f3.StartPosition = "CenterScreen"
+$f3.FormBorderStyle = "FixedDialog"
+$f3.MaximizeBox = $false
+$f3.MinimizeBox = $false
 $f3.TopMost = $true
-$f3.BackColor = [System.Drawing.Color]::Gold
-$l = New-Object System.Windows.Forms.Label
-$l.Text = "LÊU LÊU!!!`r`n`r`nBẠN ĐÃ BỊ TROLL =))`r`n`r`n(Không có gì bị xóa cả, yên tâm nhé)"
-$l.Font = New-Object System.Drawing.Font("Segoe UI",20,[System.Drawing.FontStyle]::Bold)
-$l.TextAlign = "MiddleCenter"
-$l.Dock = "Fill"
-$f3.Controls.Add($l)
+$f3.BackColor = [System.Drawing.Color]::White
+$f3.Font = New-Object System.Drawing.Font("Segoe UI",10)
+
+$sd = New-Object System.Windows.Forms.Panel
+$sd.Dock = "Top"; $sd.Height = 8
+$sd.BackColor = [System.Drawing.Color]::FromArgb(0,120,215)
+$f3.Controls.Add($sd)
+
+$e1 = New-Object System.Windows.Forms.Label
+$e1.Text = "LÊU LÊU! BẠN ĐÃ BỊ TROLL =))"
+$e1.Font = New-Object System.Drawing.Font("Segoe UI Semibold",20)
+$e1.ForeColor = [System.Drawing.Color]::FromArgb(0,120,215)
+$e1.AutoSize = $true
+$e1.Location = New-Object System.Drawing.Point(28,40)
+$f3.Controls.Add($e1)
+
+$e2 = New-Object System.Windows.Forms.Label
+$e2.Text = "Đây chỉ là một trò đùa vui.`r`n`r`nKhông có tệp nào bị xóa hay thay đổi, tài khoản Roblox và máy tính của bạn vẫn hoàn toàn an toàn."
+$e2.Font = New-Object System.Drawing.Font("Segoe UI",11.5)
+$e2.ForeColor = [System.Drawing.Color]::FromArgb(60,60,60)
+$e2.Size = New-Object System.Drawing.Size(530,110)
+$e2.Location = New-Object System.Drawing.Point(30,100)
+$f3.Controls.Add($e2)
+
+$ok = New-Object System.Windows.Forms.Button
+$ok.Text = "OK"
+$ok.Font = New-Object System.Drawing.Font("Segoe UI Semibold",11)
+$ok.Size = New-Object System.Drawing.Size(130,40)
+$ok.Location = New-Object System.Drawing.Point(430,225)
+$ok.FlatStyle = "Flat"
+$ok.BackColor = [System.Drawing.Color]::FromArgb(0,103,192)
+$ok.ForeColor = [System.Drawing.Color]::White
+$ok.FlatAppearance.BorderSize = 0
+$ok.Add_Click({ $f3.Close() })
+$f3.Controls.Add($ok)
 [void]$f3.ShowDialog()
