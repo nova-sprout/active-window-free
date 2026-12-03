@@ -3,47 +3,109 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $script:abort = $false
 $script:go = $false
 
-# ================= MAN HINH 1: ACTIVATE WINDOWS GIA =================
+# ================= MAN HINH 1: ACTIVATION (GIAO DIEN SETTINGS) =================
+$gray = [System.Drawing.Color]::FromArgb(96,96,96)
 $f1 = New-Object System.Windows.Forms.Form
-$f1.Text = "Windows Activation"
-$f1.Size = New-Object System.Drawing.Size(540,360)
+$f1.Text = "Settings"
+$f1.Size = New-Object System.Drawing.Size(640,450)
 $f1.StartPosition = "CenterScreen"
 $f1.FormBorderStyle = "FixedDialog"
 $f1.MaximizeBox = $false
 $f1.MinimizeBox = $false
-$f1.BackColor = [System.Drawing.Color]::White
+$f1.BackColor = [System.Drawing.Color]::FromArgb(243,243,243)
+$f1.Font = New-Object System.Drawing.Font("Segoe UI",10)
 
-$bar = New-Object System.Windows.Forms.Panel
-$bar.Dock = "Top"; $bar.Height = 70
-$bar.BackColor = [System.Drawing.Color]::FromArgb(0,120,215)
-$t1 = New-Object System.Windows.Forms.Label
-$t1.Text = "Windows is not activated"
-$t1.ForeColor = [System.Drawing.Color]::White
-$t1.Font = New-Object System.Drawing.Font("Segoe UI",18)
-$t1.AutoSize = $true
-$t1.Location = New-Object System.Drawing.Point(20,18)
-$bar.Controls.Add($t1)
-$f1.Controls.Add($bar)
+$title = New-Object System.Windows.Forms.Label
+$title.Text = "Activation"
+$title.Font = New-Object System.Drawing.Font("Segoe UI Semibold",22)
+$title.AutoSize = $true
+$title.Location = New-Object System.Drawing.Point(28,18)
+$f1.Controls.Add($title)
 
-$t2 = New-Object System.Windows.Forms.Label
-$t2.Text = "Your copy of Windows has not been activated.`r`nActivate Windows now to unlock all features,`r`npersonalization and security updates.`r`n`r`nError code: 0xC004F074"
-$t2.Font = New-Object System.Drawing.Font("Segoe UI",11)
-$t2.Location = New-Object System.Drawing.Point(25,95)
-$t2.Size = New-Object System.Drawing.Size(480,120)
-$f1.Controls.Add($t2)
+# ---- the 1: trang thai ----
+$c1 = New-Object System.Windows.Forms.Panel
+$c1.BackColor = [System.Drawing.Color]::White
+$c1.Location = New-Object System.Drawing.Point(30,80)
+$c1.Size = New-Object System.Drawing.Size(565,115)
+$f1.Controls.Add($c1)
+
+$ico = New-Object System.Windows.Forms.Panel
+$ico.Location = New-Object System.Drawing.Point(22,30)
+$ico.Size = New-Object System.Drawing.Size(52,52)
+$ico.Add_Paint({
+  $g = $_.Graphics
+  $g.SmoothingMode = "AntiAlias"
+  $g.TextRenderingHint = "AntiAliasGridFit"
+  $g.FillEllipse((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255,185,0))),2,2,47,47)
+  $sf = New-Object System.Drawing.StringFormat
+  $sf.Alignment = "Center"; $sf.LineAlignment = "Center"
+  $g.DrawString("!",(New-Object System.Drawing.Font("Segoe UI",22,[System.Drawing.FontStyle]::Bold)),[System.Drawing.Brushes]::White,(New-Object System.Drawing.RectangleF(0,0,52,52)),$sf)
+})
+$c1.Controls.Add($ico)
+
+$a1 = New-Object System.Windows.Forms.Label
+$a1.Text = "Windows 11 Pro"
+$a1.Font = New-Object System.Drawing.Font("Segoe UI Semibold",14)
+$a1.AutoSize = $true
+$a1.Location = New-Object System.Drawing.Point(90,24)
+$c1.Controls.Add($a1)
+
+$a2 = New-Object System.Windows.Forms.Label
+$a2.Text = "Activation state"
+$a2.ForeColor = $gray
+$a2.AutoSize = $true
+$a2.Location = New-Object System.Drawing.Point(92,60)
+$c1.Controls.Add($a2)
+
+$a3 = New-Object System.Windows.Forms.Label
+$a3.Text = "Not active"
+$a3.ForeColor = [System.Drawing.Color]::FromArgb(196,43,28)
+$a3.Font = New-Object System.Drawing.Font("Segoe UI Semibold",10)
+$a3.AutoSize = $true
+$a3.Location = New-Object System.Drawing.Point(200,60)
+$c1.Controls.Add($a3)
+
+# ---- the 2: nut kich hoat ----
+$c2 = New-Object System.Windows.Forms.Panel
+$c2.BackColor = [System.Drawing.Color]::White
+$c2.Location = New-Object System.Drawing.Point(30,208)
+$c2.Size = New-Object System.Drawing.Size(565,150)
+$f1.Controls.Add($c2)
+
+$b1 = New-Object System.Windows.Forms.Label
+$b1.Text = "Activate Windows now"
+$b1.Font = New-Object System.Drawing.Font("Segoe UI Semibold",12)
+$b1.AutoSize = $true
+$b1.Location = New-Object System.Drawing.Point(22,18)
+$c2.Controls.Add($b1)
+
+$b2 = New-Object System.Windows.Forms.Label
+$b2.Text = "Activate to unlock personalization, security updates`r`nand all Windows features."
+$b2.ForeColor = $gray
+$b2.Size = New-Object System.Drawing.Size(500,44)
+$b2.Location = New-Object System.Drawing.Point(24,48)
+$c2.Controls.Add($b2)
 
 $btn = New-Object System.Windows.Forms.Button
 $btn.Text = "Activate Windows 10/11"
-$btn.Font = New-Object System.Drawing.Font("Segoe UI",12,[System.Drawing.FontStyle]::Bold)
-$btn.Size = New-Object System.Drawing.Size(260,50)
-$btn.Location = New-Object System.Drawing.Point(25,230)
+$btn.Font = New-Object System.Drawing.Font("Segoe UI Semibold",11)
+$btn.Size = New-Object System.Drawing.Size(250,44)
+$btn.Location = New-Object System.Drawing.Point(24,92)
 $btn.FlatStyle = "Flat"
-$btn.BackColor = [System.Drawing.Color]::FromArgb(0,120,215)
+$btn.BackColor = [System.Drawing.Color]::FromArgb(0,103,192)
 $btn.ForeColor = [System.Drawing.Color]::White
 $btn.FlatAppearance.BorderSize = 0
 $btn.Cursor = [System.Windows.Forms.Cursors]::Hand
 $btn.Add_Click({ $script:go = $true; $f1.Close() })
-$f1.Controls.Add($btn)
+$c2.Controls.Add($btn)
+
+$foot = New-Object System.Windows.Forms.Label
+$foot.Text = "Product ID: 00330-80000-00000-AA871"
+$foot.ForeColor = [System.Drawing.Color]::FromArgb(130,130,130)
+$foot.Font = New-Object System.Drawing.Font("Segoe UI",9)
+$foot.AutoSize = $true
+$foot.Location = New-Object System.Drawing.Point(30,372)
+$f1.Controls.Add($foot)
 
 [void]$f1.ShowDialog()
 if (-not $script:go) { exit }
